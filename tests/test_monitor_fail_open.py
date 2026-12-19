@@ -248,12 +248,12 @@ def test_ingest_handles_hostile_proxy_type_under_both_modes(caplog, fail_open):
     monitor = Monitor(detectors=[], sinks=[], fail_open=fail_open)
     with caplog.at_level(logging.ERROR, logger="snagline"):
         if fail_open:
-            monitor.ingest(_HostileEvent())
+            monitor.ingest(_HostileEvent())  # type: ignore[arg-type]
         else:
             with pytest.raises(
                 TypeError, match="ingest expected a StepEvent, got _HostileEvent"
             ):
-                monitor.ingest(_HostileEvent())
+                monitor.ingest(_HostileEvent())  # type: ignore[arg-type]
 
     assert monitor.metrics()["events_dropped"] == 1
     assert monitor.metrics()["events_ingested"] == 0
