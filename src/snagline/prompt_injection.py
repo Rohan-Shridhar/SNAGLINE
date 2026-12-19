@@ -116,10 +116,21 @@ DEFAULT_PATTERNS: list[tuple[str, InjectionSeverity, str, str]] = [
 
 
 def inspect_text(
-    text: str, config: PromptInjectionConfig | None = None
+    text: str | bytes | bytearray,
+    config: PromptInjectionConfig | None = None,
 ) -> list[PromptInjectionFinding]:
-    """Scan untrusted text against configured prompt injection heuristics."""
-    if not text or not isinstance(text, str):
+    """Scan untrusted text against configured prompt injection heuristics.
+
+    `bytes` and `bytearray` payloads are decoded as UTF-8 (invalid bytes
+    replaced) and scanned like the same text.
+    """
+    # A value that is not text at all is a caller mistake, not a clean scan: a
+    # list holding an override phrase used to come back as [] (issue #1062).
+    if not isinstance(text, (str, bytes, bytearray)):
+        raise ValueError(f"text must be a string; got {type(text).__name__}")
+    if isinstance(text, (bytes, bytearray)):
+        text = bytes(text).decode("utf-8", errors="replace")
+    if not text:
         return []
 
     cfg = config or PromptInjectionConfig()
