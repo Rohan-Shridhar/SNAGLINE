@@ -492,9 +492,7 @@ class Monitor:
             self._incr("events_dropped")
             type_name = type.__getattribute__(event_type, "__name__")
             if not self._fail_open:
-                raise TypeError(
-                    f"ingest expected a StepEvent, got {type_name}"
-                )
+                raise TypeError(f"ingest expected a StepEvent, got {type_name}")
             self._log_fault_once(
                 "ingest expected a StepEvent, got "
                 f"{type_name}; dropping event (fail-open)"
